@@ -1,0 +1,58 @@
+
+version: "3.9"
+
+# simple local setup for backend + postgres
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: authservice_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: authservice
+
+    # waiting for DB to be ready before backend starts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 8
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+
+  backend:
+    build: .
+    container_name: authservice_app
+
+    # usually fine for dev
+    restart: unless-stopped
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      # spring datasource (backend connects to "postgres" container)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/authservice
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+      # jpa settings for development
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+
+      # JWT env vars
+      JWT_SECRET: "kfj39FJ39fj93jf93jFJ93jF939fj309fj309fj309fj309fj309fj3"
+      JWT_EXPIRATION: 3600000
+
+volumes:
+  pgdata:

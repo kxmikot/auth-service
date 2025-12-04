@@ -1,0 +1,26 @@
+
+spring:
+  datasource:
+    # pulling DB settings from environment variables (docker-compose)
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true       # helps debugging queries during development
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8080  # default port
+
+# basic JWT settings; should move secret to env var later
+jwt:
+  secret: "kfj39FJ39fj93jf93jFJ93jF939fj309fj309fj309fj309fj309fj3"
+  expiration: 3600000  # 1 hour
+
+logging:
+  level:
+    org.springframework.web: DEBUG
+    org.springframework.http.converter: DEBUG
